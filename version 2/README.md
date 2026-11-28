@@ -3,6 +3,11 @@
 *The Path to Moksha* is a spiritual 2D platform game built with Python and
 Pygame. It supports keyboard, gamepad, and on-screen controls.
 
+## Watch the trailer
+
+- [Trailer on YouTube](https://youtu.be/LsAIyxlmB6s) (wide, 58 seconds)
+- [Trailer as a YouTube Short](https://youtube.com/shorts/DD9ftNmjd1I) (tall, for phones)
+
 ## Play the game
 
 ### macOS
