@@ -1493,3 +1493,12 @@ TypeError. **v2's bracket is correct.** Two other faults on the same two lines w
   `trailer_{tall,wide}_soon.mp4` and a small `trailer_tall_soon_whatsapp.mp4` beside the
   dated and undated cuts; the rest of the trailer is identical.
 * *Verified:* end-card frame checked in both shapes.
+
+## 2026-11-27 — v2.0 is released as v2.0.1
+* **Decision (user):** tag and publish the four-level game. The `v2.0` tag built green
+  but its release page was published with no files: the repository has GitHub's
+  immutable releases on, and the workflow published first and attached second.
+* **Fix:** the release step hands both files to `gh release create`, which drafts,
+  attaches, then publishes. A locked release cannot be filled, so the files ship as
+  `v2.0.1` (same game as `v2.0`; only the workflow differs).
+* *Verified:* the `v2.0.1` release lists `PathToMoksha.exe` and `PathToMoksha-mac.zip`.
