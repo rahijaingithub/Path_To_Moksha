@@ -102,6 +102,60 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  build-linux:
+    name: Build Linux (${{ matrix.arch }})
+    needs: test
+    # Ubuntu 22.04 on purpose: a binary runs on its build machine's glibc or
+    # newer, and a Chromebook's Linux mode is Debian 12 (glibc 2.36), older
+    # than ubuntu-latest. Two builds because Chromebooks come in Intel and ARM.
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-22.04
+          - arch: arm64
+            runner: ubuntu-22.04-arm
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install build dependencies
+        working-directory: ${{ env.TARGET_DIR }}
+        run: python -m pip install -r requirements-build.txt
+
+      - name: Build Linux executable
+        working-directory: ${{ env.TARGET_DIR }}
+        run: python -m PyInstaller PathToMoksha.spec --noconfirm --clean
+
+      - name: Smoke-test the executable
+        working-directory: ${{ env.TARGET_DIR }}
+        env:
+          PATH_TO_MOKSHA_DATA_DIR: ${{ runner.temp }}/path-to-moksha-smoke
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: ./dist/PathToMoksha --smoke-test
+
+      # tar keeps the executable bit, which a bare upload or a zip would drop.
+      - name: Archive Linux executable
+        working-directory: ${{ env.TARGET_DIR }}
+        run: tar -czf "dist/PathToMoksha-linux-${{ matrix.arch }}.tar.gz" -C dist PathToMoksha
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          path: ${{ env.TARGET_DIR }}/dist/PathToMoksha-linux-${{ matrix.arch }}.tar.gz
+          if-no-files-found: error
+          retention-days: 30
+
   # NOTE: the `commit-builds` job that used to live here was removed (V2_TASKS A1).
   # It ran `git add dist/PathToMoksha.exe`, which cannot succeed now that
   # `dist/` is ignored — see DECISION_LOG "stop tracking dist/": build output in
@@ -114,6 +168,7 @@ jobs:
     needs:
       - build-windows
       - build-macos
+      - build-linux
     runs-on: ubuntu-latest
 
     steps:
@@ -132,6 +187,13 @@ jobs:
           name: macos-app
           path: release-assets
 
+      - name: Download Linux artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: linux-*
+          path: release-assets
+          merge-multiple: true
+
       - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -144,10 +206,14 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" \
               release-assets/PathToMoksha.exe \
               release-assets/PathToMoksha-mac.zip \
+              release-assets/PathToMoksha-linux-x86_64.tar.gz \
+              release-assets/PathToMoksha-linux-arm64.tar.gz \
               --clobber
           else
             gh release create "$GITHUB_REF_NAME" \
               release-assets/PathToMoksha.exe \
               release-assets/PathToMoksha-mac.zip \
+              release-assets/PathToMoksha-linux-x86_64.tar.gz \
+              release-assets/PathToMoksha-linux-arm64.tar.gz \
               --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
           fi

@@ -1502,3 +1502,16 @@ TypeError. **v2's bracket is correct.** Two other faults on the same two lines w
   attaches, then publishes. A locked release cannot be filled, so the files ship as
   `v2.0.1` (same game as `v2.0`; only the workflow differs).
 * *Verified:* the `v2.0.1` release lists `PathToMoksha.exe` and `PathToMoksha-mac.zip`.
+
+## 2026-12-06 — a Linux build, for Chromebooks
+* **Decision (user):** the release also carries a Linux executable, so the game can run
+  in a Chromebook's Linux mode without installing Python. ChromeOS opens neither the
+  `.exe` nor the `.app`.
+* **How:** a `build-linux` job reuses `PathToMoksha.spec` and smoke-tests the result. It
+  builds on Ubuntu 22.04 (glibc 2.35) because Chromebook Linux is Debian 12 (glibc 2.36),
+  older than `ubuntu-latest`; and for both x86_64 and arm64, since Chromebooks ship with
+  either. Shipped as `.tar.gz` to keep the executable bit.
+* **Not covered:** Chromebooks with Linux mode switched off (most school devices). Only
+  a browser build would reach those; not attempted.
+* *Verified:* by CI only (build + `--smoke-test` on each architecture). **Assumption:**
+  it plays on a real Chromebook — nobody has tried one yet.

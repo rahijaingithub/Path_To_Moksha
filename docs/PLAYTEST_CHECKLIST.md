@@ -182,3 +182,6 @@ machine that is *not* the dev machine at least once per release. Tick, date, ini
         rocks and the pavilion carry no mark. Can a new player tell where to stand,
         on the rocks above all? Does the devotee look as if they stand on the flower,
         not above it or inside it?
+60. [ ] **Linux build on a Chromebook:** with Linux mode on, unpack the `.tar.gz` that
+        matches the processor and run `./PathToMoksha`. Does the window open, is there
+        sound, do keyboard and touch work, and does a profile survive closing the game?

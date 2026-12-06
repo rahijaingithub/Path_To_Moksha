@@ -16,6 +16,9 @@ Get the latest version from the
 
 - **Windows:** `PathToMoksha.exe`
 - **Mac:** `PathToMoksha-mac.zip`
+- **Linux, and Chromebooks with Linux turned on:**
+  `PathToMoksha-linux-x86_64.tar.gz` (Intel or AMD) or
+  `PathToMoksha-linux-arm64.tar.gz` (ARM)
 
 Steps for opening it the first time, running from source and building are in
 [version 2/README.md](version%202/README.md).
