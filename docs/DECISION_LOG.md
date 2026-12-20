@@ -1515,3 +1515,17 @@ TypeError. **v2's bracket is correct.** Two other faults on the same two lines w
   a browser build would reach those; not attempted.
 * *Verified:* by CI only (build + `--smoke-test` on each architecture). **Assumption:**
   it plays on a real Chromebook — nobody has tried one yet.
+
+## 2026-12-20 — a second Mac build, for Intel Macs on older macOS
+* **Why:** the Mac app would not run on a Mac with macOS 10.14.6. The released app is
+  built on an Apple Silicon runner with a macOS 11 minimum; that Mac is Intel and older.
+* **Decision (user):** add a build for it and release as `v2.0.3`.
+* **How:** a `build-macos-intel` job on `macos-15-intel` runs the same `build_macos.sh`
+  with `MACOSX_DEPLOYMENT_TARGET=10.13` and `PYINSTALLER_TARGET_ARCH=x86_64`. It installs
+  python.org's Python 3.11.9 because the Python from `setup-python` targets a newer
+  macOS; `pygame-ce` 2.5.8 (10.11) and PyInstaller 6.22.2 (10.13) already reach back far
+  enough. The job fails if any bundled binary asks for more than macOS 10.14.
+* **Kept separate** from `PathToMoksha-mac.zip`, which is known to start, a week before
+  Game Day. One universal app is possible later.
+* *Verified:* by CI only (build, smoke test, minimum-macOS check). **Assumption:** it
+  opens on a real 10.14.6 Mac — playtest item 61.

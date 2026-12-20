@@ -102,6 +102,66 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  build-macos-intel:
+    name: Build macOS app (Intel, older macOS)
+    needs: test
+    # The main Mac build is Apple Silicon and needs macOS 11. This one is for
+    # Intel Macs back to macOS 10.13 (reported: a 10.14.6 Mac, 2026-12-20).
+    runs-on: macos-15-intel
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # setup-python's Python is built for a newer macOS than we target. The
+      # python.org installer is the build that still supports old systems.
+      - name: Install python.org Python 3.11
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/python.pkg" \
+            https://www.python.org/ftp/python/3.11.9/python-3.11.9-macos11.pkg
+          sudo installer -pkg "$RUNNER_TEMP/python.pkg" -target /
+
+      - name: Build and archive macOS app
+        working-directory: ${{ env.TARGET_DIR }}
+        env:
+          BUILD_VENV: ${{ runner.temp }}/path-to-moksha-build-venv
+          PYTHON_BIN: /Library/Frameworks/Python.framework/Versions/3.11/bin/python3
+          MACOSX_DEPLOYMENT_TARGET: "10.13"
+          PYINSTALLER_TARGET_ARCH: x86_64
+        run: |
+          ./build_macos.sh
+          mv dist/PathToMoksha-mac.zip dist/PathToMoksha-mac-intel.zip
+
+      # Fails the build if any bundled binary asks for a macOS newer than 10.14.
+      - name: Check the oldest macOS the app accepts
+        working-directory: ${{ env.TARGET_DIR }}
+        run: |
+          lipo -archs dist/PathToMoksha.app/Contents/MacOS/PathToMoksha
+          worst=$(find dist/PathToMoksha.app -type f | while read -r f; do
+            if file -b "$f" | grep -q 'Mach-O'; then
+              vtool -show-build "$f" 2>/dev/null | awk '
+                /cmd LC_VERSION_MIN_MACOSX/ { old = 1 }
+                /cmd LC_BUILD_VERSION/      { old = 0 }
+                $1 == "minos"               { print $2 }
+                old && $1 == "version"      { print $2 }'
+            fi
+          done | sort -t. -k1,1n -k2,2n | tail -1)
+          echo "Highest minimum macOS among bundled binaries: $worst"
+          test -n "$worst"
+          major=${worst%%.*}; rest=${worst#*.}; minor=${rest%%.*}
+          if [ "$major" -gt 10 ] || [ "$minor" -gt 14 ]; then
+            echo "A bundled binary needs macOS $worst; this build is meant for 10.14 and older."
+            exit 1
+          fi
+
+      - name: Upload macOS Intel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-intel-app
+          path: ${{ env.TARGET_DIR }}/dist/PathToMoksha-mac-intel.zip
+          if-no-files-found: error
+          retention-days: 30
+
   build-linux:
     name: Build Linux (${{ matrix.arch }})
     needs: test
@@ -168,6 +228,7 @@ jobs:
     needs:
       - build-windows
       - build-macos
+      - build-macos-intel
       - build-linux
     runs-on: ubuntu-latest
 
@@ -185,6 +246,12 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: macos-app
+          path: release-assets
+
+      - name: Download macOS Intel artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: macos-intel-app
           path: release-assets
 
       - name: Download Linux artifacts
@@ -206,6 +273,7 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" \
               release-assets/PathToMoksha.exe \
               release-assets/PathToMoksha-mac.zip \
+              release-assets/PathToMoksha-mac-intel.zip \
               release-assets/PathToMoksha-linux-x86_64.tar.gz \
               release-assets/PathToMoksha-linux-arm64.tar.gz \
               --clobber
@@ -213,6 +281,7 @@ jobs:
             gh release create "$GITHUB_REF_NAME" \
               release-assets/PathToMoksha.exe \
               release-assets/PathToMoksha-mac.zip \
+              release-assets/PathToMoksha-mac-intel.zip \
               release-assets/PathToMoksha-linux-x86_64.tar.gz \
               release-assets/PathToMoksha-linux-arm64.tar.gz \
               --verify-tag --generate-notes --title "$GITHUB_REF_NAME"

@@ -185,3 +185,6 @@ machine that is *not* the dev machine at least once per release. Tick, date, ini
 60. [ ] **Linux build on a Chromebook:** with Linux mode on, unpack the `.tar.gz` that
         matches the processor and run `./PathToMoksha`. Does the window open, is there
         sound, do keyboard and touch work, and does a profile survive closing the game?
+61. [ ] **Intel Mac build on old macOS:** on an Intel Mac with macOS 10.14 (or 10.13),
+        unzip `PathToMoksha-mac-intel.zip`, right-click the app and choose Open. Does it
+        start, is there sound, and does a profile survive closing the game?

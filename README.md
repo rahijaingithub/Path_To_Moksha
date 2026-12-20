@@ -15,7 +15,8 @@ Get the latest version from the
 [Releases page](https://github.com/rahijaingithub/Path_To_Moksha/releases/latest):
 
 - **Windows:** `PathToMoksha.exe`
-- **Mac:** `PathToMoksha-mac.zip`
+- **Mac (Apple Silicon, macOS 11 or newer):** `PathToMoksha-mac.zip`
+- **Mac (Intel, macOS 10.13 or newer):** `PathToMoksha-mac-intel.zip`
 - **Linux, and Chromebooks with Linux turned on:**
   `PathToMoksha-linux-x86_64.tar.gz` (Intel or AMD) or
   `PathToMoksha-linux-arm64.tar.gz` (ARM)

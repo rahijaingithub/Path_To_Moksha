@@ -12,16 +12,20 @@ Pygame. It supports keyboard, gamepad, and on-screen controls.
 
 ### macOS
 
-1. Download `PathToMoksha-mac.zip` from the project's
+1. Download the zip for your Mac from the project's
    [Releases page](https://github.com/rahijaingithub/Path_To_Moksha/releases)
-   and open the zip.
+   and open it. **Apple menu → About This Mac** shows which one you need:
+   * `PathToMoksha-mac.zip` for a Mac with an Apple chip (M1 or later), on
+     macOS 11 or newer.
+   * `PathToMoksha-mac-intel.zip` for a Mac with an Intel processor, on
+     macOS 10.13 or newer.
 2. Move `PathToMoksha.app` to `Applications` if desired.
 3. Open the app. For an ad-hoc-signed or unnotarized local build, right-click
    the app in Finder, choose **Open**, then confirm **Open** on the first launch.
 
-The automated release contains the native architecture of its macOS build
-runner. If macOS reports that it is incompatible with your Mac, use the source
-launcher below or create a native local build with `build_macos.sh`.
+If macOS reports that the app is incompatible with your Mac, check that you
+took the zip that matches its processor. Failing that, use the source launcher
+below or create a native local build with `build_macos.sh`.
 
 ### Windows
 
