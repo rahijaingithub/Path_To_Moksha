@@ -1527,5 +1527,7 @@ TypeError. **v2's bracket is correct.** Two other faults on the same two lines w
   enough. The job fails if any bundled binary asks for more than macOS 10.14.
 * **Kept separate** from `PathToMoksha-mac.zip`, which is known to start, a week before
   Game Day. One universal app is possible later.
-* *Verified:* by CI only (build, smoke test, minimum-macOS check). **Assumption:** it
-  opens on a real 10.14.6 Mac — playtest item 61.
+* *Verified:* by CI (build, smoke test, minimum-macOS check), and on 2026-12-20 by the
+  user on the macOS 10.14.6 Mac with the `v2.0.3` download: it opens after right-click →
+  Open, sound plays, and a profile survives closing the game (playtest item 61). 10.13
+  itself is untried.
